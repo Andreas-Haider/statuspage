@@ -1,0 +1,200 @@
+{
+  "overallStatus": {
+    "message": "All systems operational",
+    "class": "up"
+  },
+  "additionalMessage": "",
+  "refreshInterval": 12000,
+  "regions": {
+    "germany": {
+      "dmo": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-login": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-speech": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-customization": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "powermic": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk-speech": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk-customization": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "nms": {
+        "status": "Operational",
+        "class": "up"
+      }
+    },
+    "uk": {
+      "dmo": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-login": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-speech": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-customization": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "powermic": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk-speech": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk-customization": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "nms": {
+        "status": "Operational",
+        "class": "up"
+      }
+    },
+    "france": {
+      "dmo": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-login": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-speech": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-customization": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "powermic": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk-speech": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk-customization": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "nms": {
+        "status": "Operational",
+        "class": "up"
+      }
+    },
+    "switzerland": {
+      "dmo": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-login": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-speech": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-customization": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "powermic": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk-speech": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk-customization": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "nms": {
+        "status": "Operational",
+        "class": "up"
+      }
+    },
+    "australia": {
+      "dmo": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-login": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-speech": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmo-customization": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "powermic": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk-speech": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "dmsk-customization": {
+        "status": "Operational",
+        "class": "up"
+      },
+      "nms": {
+        "status": "Operational",
+        "class": "up"
+      }
+    }
+  }
+}

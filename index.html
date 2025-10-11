@@ -1,110 +1,797 @@
-
 <!DOCTYPE html>
-
-
-
-<html>
+<html lang="de">
 <head>
-  <title>Dragon Medical Cloud Status (Germany)</title>
-  
-  <style>
-  
-    ul { list-style-type: none; }
-    .toggle { cursor: pointer; }
- 
-  
-  <meta http-equiv="refresh" content="5">
-  
-  style>
-    ul { list-style-type: none; }
-    .toggle { cursor: pointer; }
-  .auto-style1 {
-	  background-color: #000000;
-  }
-  
-  .auto-style2 {
-	  color: #FFFFFF;
-  }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Dragon Status</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f7f8fa;
+            margin: 0;
+            color: #222;
+        }
+        header {
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 24px 0 16px 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        header img {
+            height: 48px;
+            position: absolute;
+            left: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        header img.microsoft-logo {
+            height: 32px !important;
+            position: absolute !important;
+            right: 24px !important;
+            left: auto !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+        }
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+            text-align: center;
+            padding: 0 80px;
+        }
+        .status-summary {
+            border-radius: 8px;
+            margin: 32px auto 24px auto;
+            max-width: 480px;
+            padding: 16px 24px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .status-summary.up {
+            background: #e6f7e6;
+            color: #228b22;
+        }
+        .status-summary.degraded {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .status-summary.down {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .status-dot {
+            width: 16px;
+            height: 16px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 2px #22c55e44;
+        }
+        .additional-message {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin: 16px auto 24px auto;
+            max-width: 480px;
+            padding: 16px 24px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: #444;
+            display: none;
+        }
+        .additional-message.visible {
+            display: block;
+        }
+        .services {
+            max-width: 600px;
+            margin: 0 auto 32px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #0001;
+            padding: 24px;
+        }
+        .service {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 0;
+        }
+        .service:last-child {
+            border-bottom: none;
+        }
+        .service-name {
+            font-weight: 500;
+            font-size: 1.05rem;
+        }
+        .service-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.98rem;
+        }
+        .up { color: #22c55e; }
+        .degraded { color: #facc15; }
+        .down { color: #ef4444; }
 
-  
-  
+        .service-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 4px;
+        }
+        .up { background: #22c55e; }
+        .degraded { background: #facc15; }
+        .down { background: #ef4444; }
+        
+        .service.expandable {
+            cursor: pointer;
+        }
+        .service.expandable:hover {
+            background-color: #f9fafb;
+        }
+        .service.child {
+            margin-left: 20px;
+            border-left: 2px solid #e5e7eb;
+            padding-left: 16px;
+            display: none;
+            font-size: 0.9rem;
+        }
+        .service.child.visible {
+            display: flex;
+        }
+        .region {
+            margin-bottom: 24px;
+        }
+        .region-header {
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px 8px 0 0;
+            padding: 16px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .region-header:hover {
+            background: #e5e7eb;
+        }
+        .region-content {
+            border: 1px solid #e5e7eb;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            background: #fff;
+            padding: 0 24px;
+            display: none;
+        }
+        .region.expanded .region-content {
+            display: block;
+        }
+        .region-expand-icon {
+            width: 16px;
+            height: 16px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: inline-block;
+        }
+        .region-expand-icon.collapsed {
+            background-image: url('./plus.gif');
+        }
+        .region-expand-icon.expanded {
+            background-image: url('./minus.gif');
+        }
+        .expand-icon {
+            font-size: 0.8rem;
+            color: #666;
+            margin-right: 8px;
+            font-family: monospace;
+            width: 12px;
+            height: 12px;
+            text-align: center;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: inline-block;
+        }
+        .expand-icon.collapsed {
+            background-image: url('./plus.gif');
+        }
+        .expand-icon.expanded {
+            background-image: url('./minus.gif');
+        }
+        
+        .footer {
+            background: #000000;
+            color: #b5b5b5;
+            text-align: left;
+            font-size: 0.85rem;
+            margin: 32px 0 0 0;
+            padding: 24px;
+            line-height: 1.4;
+        }
+        .footer a {
+            color: #fff;
+            text-decoration: underline;
+            margin-right: 20px;
+        }
+        .footer a:hover {
+            color: #ccc;
+        }
+        .footer-links {
+            margin-top: 16px;
+            color: #b5b5b5;
+            text-align: left;
+        }
+        @media (max-width: 700px) {
+            .services { padding: 12px; }
+            .status-summary { padding: 12px 8px; }
+            header {
+                padding: 16px 0 12px 0;
+            }
+            header img, header img.microsoft-logo {
+                height: 32px;
+            }
+            header img.microsoft-logo {
+                right: 16px !important;
+                left: auto !important;
+            }
+            header h1 {
+                font-size: 1.5rem;
+                padding: 0 60px;
+            }
+        }
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.2rem;
+                padding: 0 50px;
+            }
+            header img, header img.microsoft-logo {
+                height: 24px;
+            }
+            header img.microsoft-logo {
+                right: 12px !important;
+                left: auto !important;
+            }
+        }
+    </style>
 </head>
 <body>
+    <header>
+        <img src="./NuanceLogoWebStatusPage.png" alt="Nuance Logo">
+        <h1>Dragon Medical Cloud Status</h1>
+        <img src="./Microsoft.png" alt="Microsoft Logo" class="microsoft-logo">
+    </header>
+    <div class="status-summary">
+        <span class="status-dot"></span>
+        All Systems Operational
+    </div>
+    <div class="additional-message" id="additional-message"></div>
+    <div class="services">
+        <div class="region" data-region="germany">
+            <div class="region-header">
+                <span>Germany</span>
+                <span class="region-expand-icon collapsed"></span>
+            </div>
+            <div class="region-content">
+                <div class="service expandable" data-parent="dmo" data-service="dmo" data-region="germany">
+                    <span class="service-name"><span class="expand-icon collapsed"></span>Dragon Medical One</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                
+                <div class="service child" data-child-of="dmo" data-service="dmo-login" data-region="germany">
+                    <span class="service-name">Dragon Medical One - Login</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                <div class="service child" data-child-of="dmo" data-service="dmo-speech" data-region="germany">
+                    <span class="service-name">Dragon Medical One - Speech Recognition</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                <div class="service child" data-child-of="dmo" data-service="dmo-customization" data-region="germany">
+                    <span class="service-name">Dragon Medical One - Customization</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                <div class="service" data-service="powermic" data-region="germany">
+                    <span class="service-name">PowerMic Mobile</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
 
-<img alt="Nuance" height="140" src="./NuanceLogoWebStatusPage.png" width="677" />
+                <div class="service expandable" data-parent="dmsk" data-service="dmsk" data-region="germany">
+                    <span class="service-name"><span class="expand-icon collapsed"></span>Dragon Medical SpeechKit</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                <div class="service child" data-child-of="dmsk" data-service="dmsk-speech" data-region="germany">
+                    <span class="service-name">Dragon Medical SpeechKit - Speech Recognition</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                <div class="service child" data-child-of="dmsk" data-service="dmsk-customization" data-region="germany">
+                    <span class="service-name">Dragon Medical SpeechKit - Customization</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
 
-	
-<div>
-      <h1>Dragon Medical Cloud Status (Germany)</h1>
-</div>
+                <div class="service" data-service="nms" data-region="germany">
+                    <span class="service-name">Nuance Management Server</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="region" data-region="uk">
+            <div class="region-header">
+                <span>United Kingdom</span>
+                <span class="region-expand-icon collapsed"></span>
+            </div>
+            <div class="region-content">
+                <div class="service expandable" data-parent="dmo-uk" data-service="dmo" data-region="uk">
+                    <span class="service-name"><span class="expand-icon collapsed"></span>Dragon Medical One</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                
+                <div class="service child" data-child-of="dmo-uk" data-service="dmo-login" data-region="uk">
+                    <span class="service-name">Dragon Medical One - Login</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                <div class="service child" data-child-of="dmo-uk" data-service="dmo-speech" data-region="uk">
+                    <span class="service-name">Dragon Medical One - Speech Recognition</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                <div class="service child" data-child-of="dmo-uk" data-service="dmo-customization" data-region="uk">
+                    <span class="service-name">Dragon Medical One - Customization</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                <div class="service" data-service="powermic" data-region="uk">
+                    <span class="service-name">PowerMic Mobile</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+
+                <div class="service expandable" data-parent="dmsk-uk" data-service="dmsk" data-region="uk">
+                    <span class="service-name"><span class="expand-icon collapsed"></span>Dragon Medical SpeechKit</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                <div class="service child" data-child-of="dmsk-uk" data-service="dmsk-speech" data-region="uk">
+                    <span class="service-name">Dragon Medical SpeechKit - Speech Recognition</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                <div class="service child" data-child-of="dmsk-uk" data-service="dmsk-customization" data-region="uk">
+                    <span class="service-name">Dragon Medical SpeechKit - Customization</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+
+                <div class="service" data-service="nms" data-region="uk">
+                    <span class="service-name">Nuance Management Server</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="region" data-region="france">
+            <div class="region-header">
+                <span>France</span>
+                <span class="region-expand-icon collapsed"></span>
+            </div>
+            <div class="region-content">
+                <div class="service expandable" data-parent="dmo-fr" data-service="dmo" data-region="france">
+                    <span class="service-name"><span class="expand-icon collapsed"></span>Dragon Medical One</span>
+                    <span class="service-status"><span class="service-dot up"></span> Opérationnel</span>
+                </div>
+                
+                <div class="service child" data-child-of="dmo-fr" data-service="dmo-login" data-region="france">
+                    <span class="service-name">Dragon Medical One - Login</span>
+                    <span class="service-status"><span class="service-dot up"></span> Opérationnel</span>
+                </div>
+                <div class="service child" data-child-of="dmo-fr" data-service="dmo-speech" data-region="france">
+                    <span class="service-name">Dragon Medical One - Speech Recognition</span>
+                    <span class="service-status"><span class="service-dot up"></span> Opérationnel</span>
+                </div>
+                <div class="service child" data-child-of="dmo-fr" data-service="dmo-customization" data-region="france">
+                    <span class="service-name">Dragon Medical One - Customization</span>
+                    <span class="service-status"><span class="service-dot up"></span> Opérationnel</span>
+                </div>
+                <div class="service" data-service="powermic" data-region="france">
+                    <span class="service-name">PowerMic Mobile</span>
+                    <span class="service-status"><span class="service-dot up"></span> Opérationnel</span>
+                </div>
+
+                <div class="service expandable" data-parent="dmsk-fr" data-service="dmsk" data-region="france">
+                    <span class="service-name"><span class="expand-icon collapsed"></span>Dragon Medical SpeechKit</span>
+                    <span class="service-status"><span class="service-dot up"></span> Opérationnel</span>
+                </div>
+                <div class="service child" data-child-of="dmsk-fr" data-service="dmsk-speech" data-region="france">
+                    <span class="service-name">Dragon Medical SpeechKit - Speech Recognition</span>
+                    <span class="service-status"><span class="service-dot up"></span> Opérationnel</span>
+                </div>
+                <div class="service child" data-child-of="dmsk-fr" data-service="dmsk-customization" data-region="france">
+                    <span class="service-name">Dragon Medical SpeechKit - Customization</span>
+                    <span class="service-status"><span class="service-dot up"></span> Opérationnel</span>
+                </div>
+
+                <div class="service" data-service="nms" data-region="france">
+                    <span class="service-name">Nuance Management Server</span>
+                    <span class="service-status"><span class="service-dot up"></span> Opérationnel</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="region" data-region="switzerland">
+            <div class="region-header">
+                <span>Switzerland</span>
+                <span class="region-expand-icon collapsed"></span>
+            </div>
+            <div class="region-content">
+                <div class="service expandable" data-parent="dmo-ch" data-service="dmo" data-region="switzerland">
+                    <span class="service-name"><span class="expand-icon collapsed"></span>Dragon Medical One</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                
+                <div class="service child" data-child-of="dmo-ch" data-service="dmo-login" data-region="switzerland">
+                    <span class="service-name">Dragon Medical One - Login</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                <div class="service child" data-child-of="dmo-ch" data-service="dmo-speech" data-region="switzerland">
+                    <span class="service-name">Dragon Medical One - Speech Recognition</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                <div class="service child" data-child-of="dmo-ch" data-service="dmo-customization" data-region="switzerland">
+                    <span class="service-name">Dragon Medical One - Customization</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                <div class="service" data-service="powermic" data-region="switzerland">
+                    <span class="service-name">PowerMic Mobile</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+
+                <div class="service expandable" data-parent="dmsk-ch" data-service="dmsk" data-region="switzerland">
+                    <span class="service-name"><span class="expand-icon collapsed"></span>Dragon Medical SpeechKit</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                <div class="service child" data-child-of="dmsk-ch" data-service="dmsk-speech" data-region="switzerland">
+                    <span class="service-name">Dragon Medical SpeechKit - Speech Recognition</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+                <div class="service child" data-child-of="dmsk-ch" data-service="dmsk-customization" data-region="switzerland">
+                    <span class="service-name">Dragon Medical SpeechKit - Customization</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+
+                <div class="service" data-service="nms" data-region="switzerland">
+                    <span class="service-name">Nuance Management Server</span>
+                    <span class="service-status"><span class="service-dot up"></span> Betriebsbereit</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="region" data-region="australia">
+            <div class="region-header">
+                <span>Australia</span>
+                <span class="region-expand-icon collapsed"></span>
+            </div>
+            <div class="region-content">
+                <div class="service expandable" data-parent="dmo-au" data-service="dmo" data-region="australia">
+                    <span class="service-name"><span class="expand-icon collapsed"></span>Dragon Medical One</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                
+                <div class="service child" data-child-of="dmo-au" data-service="dmo-login" data-region="australia">
+                    <span class="service-name">Dragon Medical One - Login</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                <div class="service child" data-child-of="dmo-au" data-service="dmo-speech" data-region="australia">
+                    <span class="service-name">Dragon Medical One - Speech Recognition</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                <div class="service child" data-child-of="dmo-au" data-service="dmo-customization" data-region="australia">
+                    <span class="service-name">Dragon Medical One - Customization</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                <div class="service" data-service="powermic" data-region="australia">
+                    <span class="service-name">PowerMic Mobile</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+
+                <div class="service expandable" data-parent="dmsk-au" data-service="dmsk" data-region="australia">
+                    <span class="service-name"><span class="expand-icon collapsed"></span>Dragon Medical SpeechKit</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                <div class="service child" data-child-of="dmsk-au" data-service="dmsk-speech" data-region="australia">
+                    <span class="service-name">Dragon Medical SpeechKit - Speech Recognition</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+                <div class="service child" data-child-of="dmsk-au" data-service="dmsk-customization" data-region="australia">
+                    <span class="service-name">Dragon Medical SpeechKit - Customization</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+
+                <div class="service" data-service="nms" data-region="australia">
+                    <span class="service-name">Nuance Management Server</span>
+                    <span class="service-status"><span class="service-dot up"></span> Operational</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <p>
+          This page provides status information on support incidents as they are understood by the Nuance support team in near real-time. Information on this page, including description of root cause and recommended remediation steps, is based on knowledge Nuance has at the time the information is posted, and may be modified or updated at any time. Information posted, including root cause reason for an incident, is considered rapid-response-only.
+        </p>
+        <div class="footer-links">
+          <p>
+            <b>Dragon Medical Cloud Uptime Reports:</b>
+            <a href="https://www.nuance.com/de-de/healthcare/security/sla-history.html">Germany</a>
+            <a href="https://www.nuance.com/en-gb/healthcare/security/sla-history.html">United Kingdom</a>
+            <a href="https://www.nuance.com/fr-fr/healthcare/security/sla-history.html">France</a>
+            <a href="https://www.nuance.com/ch-de/healthcare/security/sla-history.html">Switzerland</a>
+            <a href="https://www.nuance.com/en-au/healthcare/security/sla-history.html">Australia</a>
+          </p>
+          <p>
+            <b>Register for Notifications:</b>
+            <a href="https://aka.ms/NuanceCustomerAlertSubscription?lang=en">English</a>
+            <a href="https://aka.ms/NuanceCustomerAlertSubscription?lang=de">German</a>
+            <a href="https://aka.ms/NuanceCustomerAlertSubscription?lang=fr">French</a>
+            </p>  
+            <p>
+            <a href="https://www.nuance.com/en-gb/healthcare/support.html">Nuance Healthcare Support</a>
+            </p>
+        </div>
+        <div style="margin-top: 12px; font-size: 0.8rem;">
+            Last update: <span id="last-update"></span><br>
+            &copy; 2025 Microsoft. All rights reserved.
+        </div>
+    </div>
 
 
 
-  <h1>Service Status</h1>
-  <ul>
-    <li>
-      <span class="toggle">▶️ United Kingdom</span>
-      <ul style="display:none;">
-	  <table>
-	  <tr>
-        <td>Dragon Medical One:</td>
-        <td>✅ Operational</td>
-	  </tr>
-	  <tr>
-		<td>PowerMic Mobile:</td>
-		<td>✅ Operational</td>
-	  </tr>
-	  <tr>
-        <td>Dragon Medical SpeechKit:</td>
-		<td>✅ Operational</td>
-	  </tr>
-	  <tr>
-		<td>Nuance Management Center:</td>
-		<td>&#9940; Degraded Performance</td>
-	  </tr>
-	  </table>
-      </ul>
-    </li>
-    <li>
-      <span class="toggle">▶️ Germany</span>
-      <ul style="display:none;">
-        <li>Status: ✅ Operational</li>
-      </ul>
-    </li>
-  </ul>
-  
-  
+
+
     
+    <script>
+        // Script started at: [timestamp]
+        
+        // Set last update time to now, in German format
+        const d = new Date();
+        document.getElementById('last-update').textContent =
+            d.toLocaleString('en-gb', { dateStyle: 'long', timeStyle: 'short' });
+        // Last update time set to: [timestamp]
 
-<div>
-  <p>This page provides status information on support incidents as they are understood by the Nuance support team in near real-time. Information on this page, including description of root cause and recommended remediation steps, is based on knowledge Nuance has at the time the information is posted, and may be modified or updated at any time. Information posted, including root cause reason for an incident, is considered rapid-response-only.</p>
-  <p>
-  <br>
-   <a href="https://www.nuance.com/de-de/healthcare/security/sla-history.html">Dragon Medical Cloud Uptime Report (Germany)</a></p>
-  <p>
-    <a href="https://www.nuance.com/de-de/support.html">Nuance Healthcare Support</a></p>
-  <p>
-    <a href="https://aka.ms/NuanceCustomerAlertSubscription?lang=de">Register for Notifications</a></p>
-  <br>
-  © 2025 Microsoft. All rights reserved
-</div>
+        // Add expandable treeview functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Content Loaded event fired
+            
+            // Store original header text
+            const headerElement = document.querySelector('header h1');
+            const originalHeaderText = headerElement.textContent;
+            // Original header text stored: [originalHeaderText]
+            
+            // Function to save expanded state
+            function saveExpandedState() {
+                // Saving expanded state...
+                const expandedRegions = [];
+                const expandedServices = [];
+                
+                document.querySelectorAll('.region.expanded').forEach(region => {
+                    expandedRegions.push(region.getAttribute('data-region'));
+                });
+                
+                document.querySelectorAll('.service.expandable .expand-icon.expanded').forEach(icon => {
+                    const service = icon.closest('.service');
+                    const parentId = service.getAttribute('data-parent');
+                    const region = service.getAttribute('data-region');
+                    expandedServices.push(`${region}-${parentId}`);
+                });
+                
+                localStorage.setItem('statusPageExpandedRegions', JSON.stringify(expandedRegions));
+                localStorage.setItem('statusPageExpandedServices', JSON.stringify(expandedServices));
+                // Expanded state saved - Regions: [expandedRegions], Services: [expandedServices]
+            }
+            
+            // Function to restore expanded state
+            function restoreExpandedState() {
+                // Restoring expanded state...
+                const expandedRegions = JSON.parse(localStorage.getItem('statusPageExpandedRegions') || '[]');
+                const expandedServices = JSON.parse(localStorage.getItem('statusPageExpandedServices') || '[]');
+                // Restored from localStorage - Regions: [expandedRegions], Services: [expandedServices]
+                
+                // Restore expanded regions
+                expandedRegions.forEach(regionName => {
+                    const region = document.querySelector(`.region[data-region="${regionName}"]`);
+                    if (region) {
+                        region.classList.add('expanded');
+                        const icon = region.querySelector('.region-expand-icon');
+                        icon.classList.remove('collapsed');
+                        icon.classList.add('expanded');
+                        // Restored expanded region: [regionName]
+                    }
+                });
+                
+                // Restore expanded services
+                expandedServices.forEach(serviceKey => {
+                    const [regionName, parentId] = serviceKey.split('-');
+                    const service = document.querySelector(`.service[data-parent="${parentId}"][data-region="${regionName}"]`);
+                    if (service) {
+                        const expandIcon = service.querySelector('.expand-icon');
+                        const children = document.querySelectorAll(`[data-child-of="${parentId}"]`);
+                        
+                        expandIcon.classList.remove('collapsed');
+                        expandIcon.classList.add('expanded');
+                        children.forEach(child => child.classList.add('visible'));
+                        // Restored expanded service: [serviceKey]
+                    }
+                });
+            }
 
-  
-  
-  
-  
-  
-  
-  <script>
-    document.querySelectorAll('.toggle').forEach(t => {
-      t.addEventListener('click', () => {
-        const next = t.nextElementSibling;
-        next.style.display = next.style.display === 'none' ? 'block' : 'none';
-      });
-    });
-  </script>
-  
-  
-  
+            // Show refreshing status
+            headerElement.textContent = `${originalHeaderText} (refreshing...)`;
+            // Header updated to show refreshing status
+
+            // Load status configuration from external file
+            // Starting fetch of status-config.json...
+            fetch('./status-config.json')
+                .then(response => {
+                    // Fetch response received, status: [response.status]
+                    return response.json();
+                })
+                .then(config => {
+                    // Configuration loaded successfully: [config]
+                    
+                    // Update overall status
+                    const summaryElement = document.querySelector('.status-summary');
+                    const summaryDot = summaryElement.querySelector('.status-dot');
+                    const summaryText = summaryElement.childNodes[2]; // Text node after dot and space
+                    
+                    // Remove existing status classes and add new one
+                    summaryElement.classList.remove('up', 'degraded', 'down');
+                    summaryElement.classList.add(config.overallStatus.class);
+                    
+                    summaryDot.className = `status-dot ${config.overallStatus.class}`;
+                    summaryText.textContent = config.overallStatus.message;
+                    // Overall status updated: [message], class: [class]
+                    
+                    // Update additional message
+                    const additionalMessageElement = document.getElementById('additional-message');
+                    if (config.additionalMessage && config.additionalMessage.trim()) {
+                        additionalMessageElement.textContent = config.additionalMessage;
+                        additionalMessageElement.classList.add('visible');
+                        // Additional message displayed: [truncated message]
+                    } else {
+                        additionalMessageElement.classList.remove('visible');
+                        // Additional message hidden (empty or whitespace)
+                    }
+                    
+                    // Update all service statuses
+                    // Updating service statuses...
+                    let updatedServices = 0;
+                    document.querySelectorAll('.service[data-service]').forEach(serviceElement => {
+                        const region = serviceElement.getAttribute('data-region');
+                        const service = serviceElement.getAttribute('data-service');
+                        
+                        if (config.regions[region] && config.regions[region][service]) {
+                            const serviceConfig = config.regions[region][service];
+                            const statusElement = serviceElement.querySelector('.service-status');
+                            const dot = statusElement.querySelector('.service-dot');
+                            const textNode = statusElement.childNodes[1]; // Text node after dot
+                            
+                            // Update dot class
+                            dot.className = `service-dot ${serviceConfig.class}`;
+                            
+                            // Update status text
+                            if (textNode && textNode.nodeType === Node.TEXT_NODE) {
+                                textNode.textContent = ` ${serviceConfig.status}`;
+                            }
+                            updatedServices++;
+                            // Updated service: [region] [service] status: [status] class: [class]
+                        }
+                    });
+                    // Total services updated: [updatedServices]
+                    
+                    // Restore expanded state after loading statuses
+                    restoreExpandedState();
+                    
+                    // Restore original header text
+                    headerElement.textContent = originalHeaderText;
+                    // Header text restored to original
+                    
+                    // Set up auto-refresh with interval from config
+                    const refreshInterval = config.refreshInterval || 120000; // Default to 2 minutes if not specified
+                    // Setting up auto-refresh with interval: [refreshInterval] ms ([seconds] seconds)
+                    setTimeout(function() {
+                        // Auto-refresh triggered - reloading page...
+                        window.location.reload();
+                    }, refreshInterval);
+                })
+                .catch(error => {
+                    // Error loading status configuration: [error]
+                    
+                    // Still restore expanded state even if config loading fails
+                    restoreExpandedState();
+                    
+                    // Restore original header text
+                    headerElement.textContent = originalHeaderText;
+                    // Header text restored after error
+                    
+                    // Use default refresh interval if config loading fails
+                    // Using default refresh interval: 120000ms due to config load failure
+                    setTimeout(function() {
+                        // Fallback auto-refresh triggered - reloading page...
+                        window.location.reload();
+                    }, 120000);
+                });
+            
+            // Add region expand/collapse functionality
+            // Setting up region expand/collapse event listeners...
+            const regions = document.querySelectorAll('.region');
+            regions.forEach(region => {
+                const header = region.querySelector('.region-header');
+                const icon = region.querySelector('.region-expand-icon');
+                
+                header.addEventListener('click', function() {
+                    const isExpanded = region.classList.contains('expanded');
+                    const regionName = region.getAttribute('data-region');
+                    
+                    if (isExpanded) {
+                        region.classList.remove('expanded');
+                        icon.classList.remove('expanded');
+                        icon.classList.add('collapsed');
+                        // Region collapsed: [regionName]
+                    } else {
+                        region.classList.add('expanded');
+                        icon.classList.remove('collapsed');
+                        icon.classList.add('expanded');
+                        // Region expanded: [regionName]
+                    }
+                    
+                    // Save state after change
+                    saveExpandedState();
+                });
+            });
+            // Region event listeners added for [regions.length] regions
+            
+            // Add service expand/collapse functionality
+            // Setting up service expand/collapse event listeners...
+            const expandableServices = document.querySelectorAll('.service.expandable');
+            
+            expandableServices.forEach(service => {
+                const parentId = service.getAttribute('data-parent');
+                const expandIcon = service.querySelector('.expand-icon');
+                const children = document.querySelectorAll(`[data-child-of="${parentId}"]`);
+                
+                service.addEventListener('click', function(e) {
+                    // Prevent expansion when clicking on status elements
+                    if (e.target.closest('.service-status')) {
+                        return;
+                    }
+                    
+                    const isExpanded = expandIcon.classList.contains('expanded');
+                    const region = service.getAttribute('data-region');
+                    
+                    if (isExpanded) {
+                        // Collapse
+                        expandIcon.classList.remove('expanded');
+                        expandIcon.classList.add('collapsed');
+                        children.forEach(child => child.classList.remove('visible'));
+                        // Service collapsed: [region] [parentId]
+                    } else {
+                        // Expand
+                        expandIcon.classList.remove('collapsed');
+                        expandIcon.classList.add('expanded');
+                        children.forEach(child => child.classList.add('visible'));
+                        // Service expanded: [region] [parentId]
+                    }
+                    
+                    // Save state after change
+                    saveExpandedState();
+                });
+            });
+            // Service event listeners added for [expandableServices.length] expandable services
+            // Initialization complete
+        });
+    </script>
 </body>
+</html>
