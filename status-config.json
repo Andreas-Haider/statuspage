@@ -24,8 +24,8 @@
         "class": "up"
       },
       "powermic": {
-        "status": "Operational",
-        "class": "up"
+        "status": "Down",
+        "class": "down"
       },
       "dmsk": {
         "status": "Operational",
@@ -198,3 +198,4 @@
     }
   }
 }
+
